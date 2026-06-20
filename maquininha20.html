@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maquininha Virtual</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#00c853,#00b0ff);
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.maquininha{
+    width:340px;
+    background:#222;
+    border-radius:25px;
+    padding:20px;
+    box-shadow:0 0 30px rgba(0,0,0,.5);
+}
+
+.tela{
+    background:#d9ffd9;
+    border-radius:15px;
+    min-height:180px;
+    padding:15px;
+    text-align:center;
+    margin-bottom:15px;
+}
+
+.tela h2{
+    margin-bottom:15px;
+}
+
+.btn{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:10px;
+    font-size:18px;
+    cursor:pointer;
+    margin-top:10px;
+    font-weight:bold;
+}
+
+.credito{
+    background:#2196f3;
+    color:white;
+}
+
+.debito{
+    background:#4caf50;
+    color:white;
+}
+
+.novaVenda{
+    background:#ff9800;
+    color:white;
+}
+
+.valor{
+    text-align:center;
+    color:white;
+    font-size:34px;
+    font-weight:bold;
+    margin-bottom:15px;
+}
+
+.teclado{
+    display:none;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+}
+
+.tecla{
+    height:60px;
+    border:none;
+    border-radius:10px;
+    font-size:24px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.apagar{
+    background:#f44336;
+    color:white;
+}
+
+.pagar{
+    background:#00c853;
+    color:white;
+}
+</style>
+</head>
+<body>
+
+<div class="maquininha">
+
+    <div class="tela" id="tela">
+
+        <h2>Forma de Pagamento</h2>
+
+        <button class="btn credito"
+        onclick="selecionar('Crédito')">
+        💳 CRÉDITO
+        </button>
+
+        <button class="btn debito"
+        onclick="selecionar('Débito')">
+        💰 DÉBITO
+        </button>
+
+    </div>
+
+    <div class="valor" id="valor">
+        R$ 0,00
+    </div>
+
+    <div class="teclado" id="teclado">
+
+        <button class="tecla" onclick="digitar('1')">1</button>
+        <button class="tecla" onclick="digitar('2')">2</button>
+        <button class="tecla" onclick="digitar('3')">3</button>
+
+        <button class="tecla" onclick="digitar('4')">4</button>
+        <button class="tecla" onclick="digitar('5')">5</button>
+        <button class="tecla" onclick="digitar('6')">6</button>
+
+        <button class="tecla" onclick="digitar('7')">7</button>
+        <button class="tecla" onclick="digitar('8')">8</button>
+        <button class="tecla" onclick="digitar('9')">9</button>
+
+        <button class="tecla apagar" onclick="apagar()">⌫</button>
+        <button class="tecla" onclick="digitar('0')">0</button>
+        <button class="tecla pagar" onclick="pagar()">✓</button>
+
+    </div>
+
+</div>
+
+<!-- COLOQUE O ARQUIVO MP3 NA MESMA PASTA E TROQUE O NOME ABAIXO SE NECESSÁRIO -->
+<audio id="som" preload="auto">
+    <source src="/home/nycolau/Downloads/applepay.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+let tipoPagamento = "";
+let valorCentavos = "";
+
+function selecionar(tipo){
+
+    tipoPagamento = tipo;
+
+    document.getElementById("tela").innerHTML = `
+        <h2>${tipo}</h2>
+        <p>Digite o valor:</p>
+    `;
+
+    document.getElementById("teclado").style.display = "grid";
+}
+
+function digitar(numero){
+
+    if(valorCentavos.length >= 8){
+        return;
+    }
+
+    valorCentavos += numero;
+    atualizarValor();
+}
+
+function apagar(){
+
+    valorCentavos = valorCentavos.slice(0,-1);
+    atualizarValor();
+}
+
+function atualizarValor(){
+
+    let numero = parseInt(valorCentavos || "0");
+
+    let valor = (numero / 100)
+    .toFixed(2)
+    .replace(".", ",");
+
+    document.getElementById("valor").innerHTML =
+    "R$ " + valor;
+}
+
+function pagar(){
+
+    if(valorCentavos === ""){
+        alert("Digite um valor.");
+        return;
+    }
+
+    const som = document.getElementById("som");
+
+    som.pause();
+    som.currentTime = 0;
+
+    som.play().catch(function(){
+        console.log("Não foi possível tocar o áudio.");
+    });
+
+    let valor = (parseInt(valorCentavos)/100)
+    .toFixed(2)
+    .replace(".", ",");
+
+    document.getElementById("tela").innerHTML = `
+        <h2>✅ PAGAMENTO APROVADO</h2>
+
+        <p style="font-size:28px;font-weight:bold;">
+            R$ ${valor}
+        </p>
+
+        <br>
+
+        <p>${tipoPagamento}</p>
+
+        <button class="btn novaVenda"
+        onclick="voltarInicio()">
+            NOVA VENDA
+        </button>
+    `;
+
+    document.getElementById("teclado").style.display = "none";
+}
+
+function voltarInicio(){
+
+    valorCentavos = "";
+    tipoPagamento = "";
+
+    document.getElementById("valor").innerHTML =
+    "R$ 0,00";
+
+    document.getElementById("teclado").style.display =
+    "none";
+
+    document.getElementById("tela").innerHTML = `
+
+        <h2>Forma de Pagamento</h2>
+
+        <button class="btn credito"
+        onclick="selecionar('Crédito')">
+            💳 CRÉDITO
+        </button>
+
+        <button class="btn debito"
+        onclick="selecionar('Débito')">
+            💰 DÉBITO
+        </button>
+
+    `;
+}
+
+</script>
+
+</body>
+</html>
